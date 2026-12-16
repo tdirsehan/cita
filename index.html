@@ -58,7 +58,7 @@ header{padding:5px 0;gap:9px}h1{font-size:21px}#logo,#sound,#play,.round,#listen
 #stage{min-height:0}nav{position:absolute;left:1%;top:0;bottom:0;width:19%;flex-direction:column;gap:9px;padding:4px}
 nav button{padding:4px;gap:5px;font-size:14px;justify-content:flex-start;border-radius:15px}nav svg{width:29px;height:29px}
 #board{width:min(78%,max(415px,calc((100svh - 114px)*2)));margin:auto 1% auto 21%;align-self:center}
-.tag{font-size:13px;padding:4px 8px;gap:3px}.tag span{width:18px;height:18px;font-size:16px}
+.tag{font-size:13px;padding:4px 8px;gap:3px}.tag span{width:18px;height:18px;font-size:16px}#tags:has(:nth-child(9)) .tag span{display:none}#tags:has(:nth-child(9)) .tag{padding:4px 6px;font-size:12px}
 footer{padding:7px 0 9px}.bar{gap:10px}h2{font-size:18px}p{font-size:15px;margin:0}#score{padding:4px;flex-wrap:wrap;justify-content:center}#score svg{width:24px;height:24px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -68,6 +68,7 @@ footer{padding:7px 0 9px}.bar{gap:10px}h2{font-size:18px}p{font-size:15px;margin
 <!--
 Okul öncesi için şematik çizimler. Organların boyutları, kas grupları ve kemik sayıları sadeleştirilmiştir.
 Kaynaklar
+Laison et al. (2001). Superficial architecture of the jaw-closing muscles of the cat. https://pubmed.ncbi.nlm.nih.gov/11558332/
 Smithsonian's National Zoo. Cheetah. https://nationalzoo.si.edu/animals/cheetah
 Washington State University, Veterinary Teaching Hospital. Digestive system of the cat. https://hospital.vetmed.wsu.edu/2022/03/10/digestive-system-of-the-cat/
 -->
@@ -167,7 +168,7 @@ out+=hit('tail',path(tail,'none',xray?'#16384b':dark,46)+path(tail,'none',xray?'
 out+=hit('fur',fur(trunk));
 if(!xray)out+=path('M146 178Q244 148 288 244C347 307 436 253 511 235Q573 216 642 264Q585 221 496 268C410 319 273 335 232 238Z',cream);
 out+=hit('paw',fur(front)+fur(back)+(xray?'':path(paws,cream)+path('M236 456q-2-10 5-15m14 15q-1-9 5-14m405 14q-1-10 6-15m14 15q-1-10 5-15','none',dark,4)));
-return out+(xray?path(head,'#234c62','#16384b',5):mode===3?'':face());
+return out+(xray?path(head,'#234c62','#16384b',5):mode===0?face():'');
 }
 const ivory='#fff6d8',boneEdge='#927958';
 const bone=(d,w=13)=>path(d,'none','#15394b',w+4)+path(d,'none',ivory,w);
@@ -198,10 +199,43 @@ bone('M281 298L262 381',5)+legs([[654,191],[611,272],[689,339],[704,438]])+bone(
 hit('hip',path('M581 145Q598 125 631 146L680 158C733 176 703 215 672 204L640 179Q561 176 581 145Z',ivory,boneEdge,3)+dot(682,183,12,'#234c62')+joint(648,181,13))+
 hit('skull',path('M92 154C70 95 133 56 184 84Q233 104 205 159L181 175 171 193H115L108 177 82 174Z',ivory,boneEdge,3)+dot(131,128,22,'#234c62')+dot(180,122,15,'#234c62')+path('M91 154L107 142 113 158Z','#234c62')+bone('M99 185Q157 217 189 166',9)+path('M100 173L107 191 114 173M125 176L131 187 136 176',ivory,boneEdge,2));
 }
+// Front-facing, simplified head sections. Each pair shares one tap target.
+const pair=art=>art+'<g transform="translate(298 0) scale(-1 1)">'+art+'</g>';
+const eyeArt=(x,y)=>dot(x,y,17,'#fffcec','#4a2b32',2)+dot(x+1,y,13,'#2d9e9b')+dot(x+1,y,9,'#182e39')+dot(x-3,y-4,4,'white');
+const earsInside=ear.replace('#f5a730','#e8943c');
+function sensoryHead(){
+ const brain=path('M148 65C135 51 114 58 109 69C87 67 76 95 94 105C101 117 116 112 121 111Q137 121 149 110C159 120 174 118 181 109C207 118 225 89 201 75Q197 63 183 66C173 53 158 55 148 65Z','#ff97b1','#8e3358',3)+
+ path('M149 66Q144 79 150 88T149 109M111 70Q123 70 123 82T136 93M97 97Q103 85 113 91M122 110Q116 104 125 98M163 75Q173 78 170 91T182 106M184 67Q178 86 195 87M200 101Q190 94 185 99','none','#bb486c',4)+
+ path('M104 77Q95 78 94 87M126 66Q136 62 139 70M158 66Q168 61 175 69','none','#ffe0df',4);
+ return earsInside+path(head,'#382f48',dark,6)+path(head,'none','#ffedbd',3)+
+ hit('brain',brain)+
+ hit('vision',pair(path('M106 137Q130 126 136 109','none','#ffdf80',7)+eyeArt(104,140)))+
+ hit('smell',path('M145 118Q139 132 132 149L149 168 166 149Q157 131 154 118Z','#ffa958','#ffde8a',3)+
+ path('M149 120V149','none','#b45b32',3)+path('M130 150Q149 144 168 150Q167 163 149 169Q131 162 130 150Z','#d87574','#602d3d',2)+
+ dot(139,155,3,'#673348')+dot(159,155,3,'#673348'))+
+ hit('tongue',path('M111 172Q149 184 187 172Q182 210 149 210T111 172Z','#251c31','#f0b48b',3)+
+ path('M125 183Q149 173 173 183Q176 214 149 214Q121 214 125 183Z','#fa7380','#913248',3)+
+ path('M149 181V196','none','#c03c55',3)+path('M134 189Q134 201 142 203','none','#ffb4b9',4));
+}
+function muscleHead(){
+ const temple=muscle('M145 55Q85 49 72 112Q83 103 94 106L127 101Q141 83 145 55Z','M135 64Q112 69 87 99M120 93Q123 82 136 71M110 74L99 98','#e85f45');
+ const lid=path('M74 128C74 86 139 89 139 126C139 164 76 164 74 128Z','#f58c67','#812d38',3)+
+ path('M81 121Q100 87 131 116M82 137Q105 162 131 137','none','#ffdb9e',3)+eyeArt(106,126);
+ const jaw=muscle('M76 137Q89 156 121 154L128 202Q74 190 76 137Z','M85 153Q90 177 105 186M96 158L115 190M109 160L121 190','#d94a48');
+ return earsInside+path(head,'#ffe6bb',dark,6)+
+ hit('temple',pair(temple))+
+ hit('jaw',pair(jaw))+
+ hit('lids',pair(lid))+
+ path('M149 67Q131 121 128 151H170Q161 113 149 67Z','#ec7a5c','#963c37',2)+
+ path('M149 87V143M142 117L137 143M156 117L161 143','none','#ffce98',3)+
+ path('M113 158Q135 151 149 164Q163 151 185 158L172 193Q149 219 126 193Z','#ef9471','#87373a',3)+
+ path('M130 153Q149 147 168 153Q163 165 149 168Q135 165 130 153Z',dark)+
+ path('M149 167V175Q137 186 124 175M149 175Q162 186 174 175','none',dark,4)+
+ path('M135 187Q149 199 163 187','none','#943733',3);
+}
+
 function organs(){
 return path('M241 171Q268 129 335 144C452 153 464 161 581 137Q660 122 675 184Q667 238 580 236C477 233 467 293 357 292Q249 288 241 171Z','#492e42','#fff1c6',6)+
-hit('brain',path('M95 98C81 79 104 57 125 64Q144 44 161 61C195 49 222 84 202 102Q188 115 159 103C133 117 117 100 95 98Z','#ffa6bc','#882c59',4)+
-path('M122 67Q138 75 120 84M161 62Q142 78 166 86M140 105Q130 86 150 86M180 76Q195 80 183 97','none','#cf547b',5))+
 path('M183 171Q223 184 254 185L324 203','none',cream,13)+
 hit('lung',path('M263 221C231 151 340 131 402 170C433 189 437 231 418 261Q401 279 371 265L326 225Q283 258 263 221Z','#80d5e8','#2d6689',4)+
 path('M251 181Q311 184 343 209L376 235M313 193L296 213M335 203L364 186M355 220L391 211','none','#3389ab',7)+
@@ -214,7 +248,7 @@ path('M526 174Q544 175 540 195','none','#fff5dd',6))+
 hit('liver',path('M409 170C433 150 463 178 467 203Q493 250 448 264Q420 279 426 247Q443 208 409 170Z','#bd739e','#772c56',4)+path('M452 204Q460 232 439 249','none','#91466e',4))+
 hit('heart',path('M322 233Q304 200 316 198L333 212Q344 184 358 199L352 226M366 225L384 200 394 210 376 235','#fa5c5a','#a72740',5)+
 path('M324 220C343 205 359 223 363 232C389 211 403 243 383 267Q362 288 331 264Q305 240 324 220Z','#f34b56','#8f2138',4)+
-path('M325 237Q325 222 338 225','none','#ffbebb',6)+path('M357 231Q344 249 367 269','none','#b02b46',4));
+path('M325 237Q325 222 338 225','none','#ffbebb',6)+path('M357 231Q344 249 367 269','none','#b02b46',4))+sensoryHead();
 }
 function muscle(d,lines,c='#ed7159'){
 return path(d,c,'#772e34',4)+path(lines,'none','#ffc098',3);
@@ -225,7 +259,7 @@ hit('dorsal',muscle('M288 151C425 144 438 188 620 134Q647 146 634 161C509 201 45
 hit('belly',muscle('M316 180Q451 210 588 174L574 231C487 234 429 320 326 280Z','M369 206L396 271M397 212L426 263M433 211L456 253M473 210L492 239M515 206L532 226','#ed9270'))+
 hit('shoulder',muscle('M256 224Q270 151 347 139C364 177 337 243 284 259Z','M278 218L323 158M291 228L339 165','#e5554d'))+
 hit('fore',muscle('M261 229Q290 237 323 204Q333 273 291 307Q259 289 261 229Z','M276 248L291 292M309 234L298 287')+muscle('M274 294Q313 286 289 347L266 421Q259 317 274 294Z','M285 310L271 388','#d54b45'))+
-hit('hind',muscle('M589 198C601 91 735 120 708 217Q689 263 644 291Q571 267 589 198Z','M610 228Q597 185 647 151M623 247Q618 187 674 151M643 258Q692 205 691 166')+muscle('M622 266Q666 238 675 274L701 338Q678 343 622 266Z','M647 272L685 323','#d84742')+muscle('M674 335Q710 316 706 389L705 423Z','M689 349L701 396'))+face();
+hit('hind',muscle('M589 198C601 91 735 120 708 217Q689 263 644 291Q571 267 589 198Z','M610 228Q597 185 647 151M623 247Q618 187 674 151M643 258Q692 205 691 166')+muscle('M622 266Q666 238 675 274L701 338Q678 343 622 266Z','M647 272L685 323','#d84742')+muscle('M674 335Q710 316 706 389L705 423Z','M689 349L701 396'))+muscleHead();
 }
 // Each part has a picture anchor, a label position, a short explanation and a spoken prompt.
 const layers=[
@@ -245,20 +279,26 @@ const layers=[
 ['legs','Bacaklar',277,342,142,345,'Uzun bacak kemiklerim koşarken vücudumu taşır.','Adım atarken kullandığım uzun kemikler nerede?'],
 ['tailbone','Kuyruk',854,329,868,414,'Kuyruğumda da küçük kemikler var. Onlar sayesinde kuyruğum bükülür.','Kuyruğumdaki küçük kemikleri bulabilir misin?']
 ]],
-['Organlar','İçimde neler var?','Kalbimi bul. Pıt pıt atıyor!',[
-['brain','Beyin',149,82,103,24,'Beynim vücudumu yönetir. Ne zaman koşacağıma karar veririm.','Vücudumu yöneten organım hangisi?'],
+['Organlar','İçimde neler var?','Başımın içinde beynim var. Beynime dokun!',[
+['brain','Beyin',151,83,147,16,'Beynim vücudumu yönetir. Ne zaman koşacağıma karar veririm.','Vücudumu yöneten organım hangisi?'],
+['vision','Gözler',91,137,75,258,'Gözlerimle görürüm. Beynim gördüklerimi anlamama yardım eder.','Etrafımı görmemi sağlayan iki organım nerede?'],
+['smell','Burun',160,155,224,260,'Burnumla hem nefes alırım hem de kokuları alırım.','Kokuları hangi organımla alırım?'],
+['tongue','Dil',146,196,130,359,'Dilimle su içerim. Yediklerimin tadını da alırım.','Su içerken ağzımdan çıkardığım organım nerede?'],
 ['lung','Akciğerler',360,176,332,55,'Nefes alınca akciğerlerime hava dolar. Hadi derin bir nefes al!','Nefes alınca hangi organlarıma hava dolar?'],
-['heart','Kalp',354,254,258,351,'Pıt pıt! Kalbim kanı bütün vücuduma pompalar.','Pıt pıt atan organımı bulabilir misin?'],
-['liver','Karaciğer',448,237,463,348,'Karaciğerim yediğim besinlerin bir kısmını sonra kullanmak için saklar.','Besinlerin bir kısmını saklayan mor organım nerede?'],
+['heart','Kalp',354,254,307,384,'Pıt pıt! Kalbim kanı bütün vücuduma pompalar.','Pıt pıt atan organımı bulabilir misin?'],
+['liver','Karaciğer',448,237,495,356,'Karaciğerim yediğim besinlerin bir kısmını sonra kullanmak için saklar.','Besinlerin bir kısmını saklayan mor organım nerede?'],
 ['stomach','Mide',518,196,517,62,'Midem yediğim yiyecekleri karıştırıp küçük parçalara ayırır.','Yediklerimi karıştıran pembe organım nerede?'],
 ['gut','Bağırsaklar',612,186,720,71,'Bağırsaklarım yiyeceklerdeki yararlı maddeleri alır.','Karnımda kıvrılan uzun bağırsaklarımı bulabilir misin?']
 ]],
-['Kaslar','Kaslarım nasıl çalışır?','Kaslarım kasılıp gevşer. Böylece hareket ederim!',[
-['neck','Boyun',248,157,260,45,'Boyun kaslarımla başımı çeviririm. Sen de sağına bak!','Başımı çevirmeme yardım eden kaslar nerede?'],
+['Kaslar','Kaslarım nasıl çalışır?','Yüzümde de kaslar var. Çeneme dokun!',[
+['temple','Şakak',103,85,88,18,'Başımın iki yanındaki bu kaslar çenemi kapatmama yardım eder.','Kulaklarımın önündeki şakak kaslarımı bulabilir misin?'],
+['lids','Göz çevresi',90,144,98,260,'Gözlerimin çevresindeki kaslarla gözlerimi kapatırım. Sen de göz kırp!','Gözlerimi kapatmamı sağlayan kaslar nerede?'],
+['jaw','Çene',203,170,263,269,'Çene kaslarım yemeğimi çiğnememe yardım eder.','Yanaklarımda, çiğnerken kullandığım kasları bulabilir misin?'],
+['neck','Boyun',248,157,271,41,'Boyun kaslarımla başımı çeviririm. Sen de sağına bak!','Başımı çevirmeme yardım eden kaslar nerede?'],
 ['dorsal','Sırt',480,175,468,60,'Sırt kaslarım koşarken sırtımı düzleştirir.','Sırtımı düzleştiren kasları bul.'],
-['shoulder','Omuz',303,193,146,266,'Omuz kaslarım ön bacaklarımı hareket ettirir.','Ön bacağımın üstündeki omuz kaslarımı bul.'],
-['belly','Karın',438,238,462,358,'Karın kaslarım koşarken gövdemi bükmeme yardım eder.','Karnımdaki kasları bulabilir misin?'],
-['fore','Ön bacak',281,327,134,366,'Ön bacak kaslarım yere basarken beni destekler.','Ön bacağımdaki kaslar nerede?'],
+['shoulder','Omuz',303,193,400,347,'Omuz kaslarım ön bacaklarımı hareket ettirir.','Ön bacağımın üstündeki omuz kaslarımı bul.'],
+['belly','Karın',438,238,567,337,'Karın kaslarım koşarken gövdemi bükmeme yardım eder.','Karnımdaki kasları bulabilir misin?'],
+['fore','Ön bacak',281,327,163,373,'Ön bacak kaslarım yere basarken beni destekler.','Ön bacağımdaki kaslar nerede?'],
 ['hind','Arka bacak',644,202,688,59,'Arka bacak kaslarımla yeri iter, ileri fırlarım!','İleri fırlamamı sağlayan arka bacak kaslarım nerede?']
 ]]];
 let mode=0,selected=-1,voice=true,game=null,spoken='',timer,utterance;
@@ -296,7 +336,7 @@ function titleButtons(){
 function render(){
  const mobile=small.matches;
  const cat=$('#cat');
- cat.setAttribute('viewBox',mobile?(mode===2?'40 -5 700 424':'12 -15 978 514'):'0 -12 1000 500');
+ cat.setAttribute('viewBox',mobile?(mode===2?'0 -22 726 476':mode===3?'0 -33 802 515':'12 -15 978 514'):'0 -12 1000 500');
  cat.setAttribute('aria-label','Çıtır • '+layers[mode][0]);
  let figure=animal(mode===1);
  if(mode===1)figure+=skeleton();
@@ -317,10 +357,10 @@ function mark(){
    if(!mobile)marks+=hit(id,path('M'+x+' '+y+'L'+tx+' '+ty,'none','white',6)+path('M'+x+' '+y+'L'+tx+' '+ty,'none',tone,3));
    let xx=x,yy=y;
    if(mobile){
-     [xx,yy]=[[[252,27],[47,113],[129,247],[482,186],[862,326],[225,418]],[[142,90],[451,131],[394,256],[658,176],[265,354],[849,334]],[[145,37],[328,129],[332,297],[443,286],[515,126],[652,161]],[[246,110],[491,156],[326,192],[437,262],[271,354],[651,199]]][mode][i];
+     [xx,yy]=[[[252,27],[47,113],[129,247],[482,186],[862,326],[225,418]],[[142,90],[451,131],[394,256],[658,176],[265,354],[849,334]],[[145,16],[42,128],[236,242],[111,269],[328,129],[332,297],[443,286],[515,126],[652,161]],[[74,10],[44,217],[219,255],[276,87],[491,156],[326,192],[437,262],[271,354],[651,199]]][mode][i];
      marks+=hit(id,path('M'+x+' '+y+'L'+xx+' '+yy,'none','white',5));
    }
-   const r=mobile?(mode===2?22:29):on?11:mode===0&&i<3?6:9;
+   const r=mobile?(mode>=2?23:29):mode>=2&&i<(mode===2?4:3)?(on?8:5):on?11:mode===0&&i<3?6:9;
    marks+=hit(id,(on?'<g class="spotlight">'+dot(xx,yy,r,'none','#ffef85',6)+'</g>':'')+dot(xx,yy,r,tone,'white',mobile?5:4)+(mobile?'<text x="'+xx+'" y="'+yy+'" dy=".35em" font-size="'+(r*1.36)+'" font-weight="900" fill="white" text-anchor="middle">'+(i+1)+'</text>':'')+dot(xx,yy,mobile?r+12:21,'transparent'));
  });
  $('#marks').innerHTML=marks;
@@ -356,8 +396,8 @@ $('#play').onclick=()=>{
  if(game&&game.n<5){reset();return}
  $('#prev').hidden=false;$('#next').setAttribute('aria-label','Sonraki');
  const order=[0,1,2,3,2];
- const list=order.map(m=>[m,Math.floor(Math.random()*6)]);
- if(list[2][1]===list[4][1])list[4][1]=(list[4][1]+1)%6;
+ const list=order.map(m=>[m,Math.floor(Math.random()*layers[m][3].length)]);
+ if(list[2][1]===list[4][1])list[4][1]=(list[4][1]+1)%layers[2][3].length;
  game={n:0,list};round();
 };
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!game)layer(+b.dataset.mode)};
@@ -375,8 +415,8 @@ $('#board').onclick=e=>{
 };
 $('#listen').onclick=()=>say(spoken,true);
 $('#sound').onclick=()=>{voice=!voice;soundUI();say(spoken)};
-$('#prev').onclick=()=>choose(selected<=0?5:selected-1);
-$('#next').onclick=()=>game?reset():choose((selected+1)%6);
+$('#prev').onclick=()=>choose(selected<=0?parts().length-1:selected-1);
+$('#next').onclick=()=>game?reset():choose((selected+1)%parts().length);
 small.addEventListener('change',render);
 soundUI();layer(0,false);
 </script>
